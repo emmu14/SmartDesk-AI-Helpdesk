@@ -44,9 +44,17 @@ if ENVIRONMENT == 'production' and DEBUG:
 
 SECURE_SSL_REDIRECT = ENVIRONMENT == 'production'
 
-SECURE_HSTS_SECONDS = 0
-SECURE_HSTS_INCLUDE_SUBDOMAINS = False
-SECURE_HSTS_PRELOAD = False
+SECURE_HSTS_SECONDS = int(
+    os.getenv('SECURE_HSTS_SECONDS', '0')
+)
+
+SECURE_HSTS_INCLUDE_SUBDOMAINS = (
+    os.getenv('SECURE_HSTS_INCLUDE_SUBDOMAINS', 'False').lower() == 'true'
+)
+
+SECURE_HSTS_PRELOAD = (
+    os.getenv('SECURE_HSTS_PRELOAD', 'False').lower() == 'true'
+)
 
 SECURE_CONTENT_TYPE_NOSNIFF = True
 SECURE_REFERRER_POLICY = 'same-origin'
@@ -57,21 +65,35 @@ CSRF_COOKIE_SECURE = ENVIRONMENT == 'production'
 
 
 
-ALLOWED_HOSTS_ENV = os.getenv('ALLOWED_HOSTS')
-
-if ENVIRONMENT == 'production' and not ALLOWED_HOSTS_ENV:
-    raise ValueError(
-        'ALLOWED_HOSTS must be configured in production.'
-    )
+ALLOWED_HOSTS_ENV = os.getenv('ALLOWED_HOSTS', '')
 
 ALLOWED_HOSTS = [
     host.strip()
-    for host in os.getenv(
-        'ALLOWED_HOSTS',
-        '127.0.0.1,localhost'
-    ).split(',')
+    for host in ALLOWED_HOSTS_ENV.split(',')
     if host.strip()
 ]
+
+if ENVIRONMENT == 'production':
+
+    if not ALLOWED_HOSTS:
+        raise ValueError(
+            'ALLOWED_HOSTS must be configured in production.'
+        )
+
+    blocked_hosts = {'localhost', '127.0.0.1'}
+
+    if any(
+        host.lower().rstrip('.') in blocked_hosts
+        for host in ALLOWED_HOSTS
+    ):
+        raise ValueError(
+            'Production ALLOWED_HOSTS must not contain localhost or 127.0.0.1.'
+        )
+else:
+
+    if not ALLOWED_HOSTS:
+        ALLOWED_HOSTS = ['127.0.0.1', 'localhost']
+
 
 
 # Application definition
