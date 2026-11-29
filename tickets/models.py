@@ -1,3 +1,4 @@
+import uuid
 from django.db import models
 from django.conf import settings
 
@@ -12,6 +13,11 @@ class Category(models.Model):
 
 
 class Ticket(models.Model):
+    submission_token = models.UUIDField(
+        default=uuid.uuid4,
+        unique=True,
+        editable=False
+    )
 
     class Priority(models.TextChoices):
         LOW = 'low', 'Low'
@@ -25,8 +31,8 @@ class Ticket(models.Model):
         IN_PROGRESS = 'in_progress', 'In Progress'
         RESOLVED = 'resolved', 'Resolved'
         CLOSED = 'closed', 'Closed'
-        
-        
+
+
     title = models.CharField(max_length=200)
     description = models.TextField()
 
@@ -61,7 +67,7 @@ class Ticket(models.Model):
         LOW = 'low', 'Low'
         MEDIUM = 'medium', 'Medium'
         HIGH = 'high', 'High'
-        CRITICAL = 'critical', 'Critical'  
+        CRITICAL = 'critical', 'Critical'
 
 
 
@@ -75,7 +81,7 @@ class Ticket(models.Model):
         max_length=20,
         choices=Urgency.choices,
         default=Urgency.LOW
-    )   
+    )
 
 
 
@@ -174,7 +180,7 @@ class TicketHistory(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
 
     def __str__(self):
-        return f"{self.action} - Ticket #{self.ticket.id}"   
+        return f"{self.action} - Ticket #{self.ticket.id}"
 
 
 
@@ -206,8 +212,3 @@ class AuditLog(models.Model):
 
     def __str__(self):
         return f"{self.action} - {self.created_at}"
-
-
-
-
-

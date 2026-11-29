@@ -6,6 +6,10 @@ from .models import Ticket, Comment
 
 
 class TicketForm(forms.ModelForm):
+    submission_token = forms.UUIDField(
+        widget=forms.HiddenInput()
+    )
+
 
     class Meta:
         model = Ticket

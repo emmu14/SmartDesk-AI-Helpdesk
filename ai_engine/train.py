@@ -1,14 +1,32 @@
 import pandas as pd
 import joblib
 
+from pathlib import Path
+
 from sklearn.model_selection import train_test_split
 from sklearn.pipeline import Pipeline
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import classification_report, accuracy_score
 
+MODEL_PATH = (
+    Path(__file__).resolve().parent
+    / "models"
+    / "ticket_model.pkl"
+)
+
+MODEL_PATH.parent.mkdir(parents=True, exist_ok=True)
+
+
+
 # Load dataset
-data = pd.read_csv('ai_engine/dataset/tickets.csv')
+DATASET_PATH = (
+    Path(__file__).resolve().parent
+    / "dataset"
+    / "tickets.csv"
+)
+
+data = pd.read_csv(DATASET_PATH)
 
 X = data['description']
 y = data['category']
@@ -44,6 +62,6 @@ print("\nClassification Report:")
 print(classification_report(y_test, predictions))
 
 # Save trained model
-joblib.dump(model, 'ai_engine/models/ticket_model.pkl')
+joblib.dump(model, MODEL_PATH)
 
 print("\nModel trained and saved successfully!")

@@ -3,14 +3,16 @@ __pycache__/
 *.py[cod]
 *.pyo
 
-# Virtual environment
+# Virtual environments
 venv/
 .venv/
 env/
+linux_venv/
 
 # Environment variables and secrets
 .env
 .env.*
+!.env.example
 
 # Local database
 db.sqlite3
@@ -28,3 +30,14 @@ staticfiles/
 # OS files
 .DS_Store
 Thumbs.db
+
+# Application logs
+logs/
+*.log
+
+# Database backups
+backups/
+*.sql
+
+# AI generated models
+ai_engine/models/*.pkl

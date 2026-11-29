@@ -94,11 +94,11 @@ smartdesk/
 
 
 
-&#x20;  ```bash
+```bash
 
-&#x20;  git clone https://github.com/emmu14/SmartDesk-AI-Helpdesk.git
+git clone https://github.com/emmu14/SmartDesk-AI-Helpdesk.git
 
-&#x20;  ```
+```
 
 
 
@@ -106,11 +106,11 @@ smartdesk/
 
 
 
-&#x20;  ```bash
+```bash
 
-&#x20;  cd SmartDesk-AI-Helpdesk
+cd SmartDesk-AI-Helpdesk
 
-&#x20;  ```
+```
 
 
 
@@ -118,23 +118,30 @@ smartdesk/
 
 
 
-&#x20;  ```bash
+```bash
 
-&#x20;  python -m venv venv
+python -m venv venv
 
-&#x20;  ```
-
-
-
-&#x20;  Windows PowerShell:
+```
 
 
 
-&#x20;  ```powershell
+Windows PowerShell:
 
-&#x20;  .\\venv\\Scripts\\Activate.ps1
 
-&#x20;  ```
+
+```powershell
+
+.\\venv\\Scripts\\Activate.ps1
+
+```
+
+Linux / WSL:
+
+```bash
+source venv/bin/activate
+```
+
 
 
 
@@ -142,11 +149,11 @@ smartdesk/
 
 
 
-&#x20;  ```bash
+```bash
 
-&#x20;  python -m pip install -r requirements.txt
+python -m pip install -r requirements.txt
 
-&#x20;  ```
+```
 
 
 
@@ -154,15 +161,28 @@ smartdesk/
 
 
 
-&#x20;  ```env
+```env
+SECRET_KEY=your-django-secret-key
+DEBUG=True
+ENVIRONMENT=development
+ALLOWED_HOSTS=127.0.0.1,localhost
+DB_NAME=smartdesk_db
+DB_USER=your_mysql_username
+DB_PASSWORD=your_mysql_password
+DB_HOST=localhost
+DB_PORT=3306
+```
 
-&#x20;  SECRET\_KEY=your-django-secret-key
-
-&#x20;  ```
 
 
+6\. Create a MySQL database named `smartdesk_db`.
 
-6\. Configure your MySQL database in Django settings.
+   Configure your database credentials in the `.env` file:
+   - DB_NAME
+   - DB_USER
+   - DB_PASSWORD
+   - DB_HOST
+   - DB_PORT
 
 
 
@@ -170,11 +190,11 @@ smartdesk/
 
 
 
-&#x20;  ```bash
+```bash
 
-&#x20;  python manage.py migrate
+python manage.py migrate
 
-&#x20;  ```
+```
 
 
 
@@ -182,11 +202,11 @@ smartdesk/
 
 
 
-&#x20;  ```bash
+```bash
 
-&#x20;  python manage.py createsuperuser
+python manage.py createsuperuser
 
-&#x20;  ```
+```
 
 
 
@@ -194,15 +214,19 @@ smartdesk/
 
 
 
-&#x20;  ```bash
+```bash
 
-&#x20;  python manage.py runserver
+python manage.py runserver
 
-&#x20;  ```
+```
 
 
 
-Visit `http://127.0.0.1:8000/`.
+Open the login page:
+
+`http://127.0.0.1:8000/accounts/login/`
+
+Register an account if you are a new user.
 
 
 
@@ -216,25 +240,44 @@ python manage.py test
 
 ```
 
+## AI Model Setup
 
+The trained AI model file (`ticket_model.pkl`) is generated locally and is not included in the Git repository.
 
-\## AI Model Note
+After installing the project dependencies, generate the model by running:
 
+```bash
+python ai_engine/train.py
+```
 
+This command:
+- Loads the training dataset.
+- Trains the ticket classification model.
+- Evaluates model performance.
+- Saves the model to `ai_engine/models/ticket_model.pkl`.
+
+## AI Model Note
 
 The ticket classification model is an experimental portfolio implementation trained on a small sample dataset. Its current evaluation results should not be treated as proof of production-level accuracy. More training data and broader evaluation are needed.
 
+## Project Status
+
+Core application features implemented.
+
+- Role-based authentication and permissions
+- AI-powered ticket categorization
+- Automatic priority suggestions
+- Workload-based agent assignment
+- Notifications and audit logging
+- AI analytics dashboard
+- 52 automated tests passing
+- Production environment settings configured; deployment preparation ongoing
+
+Deployment, HTTPS configuration, and further model evaluation remain pending.
 
 
-\## Project Status
 
-
-
-Under development. Further improvements include expanded automated testing, production security configuration, deployment, and documentation.
-
-
-
-\## Developer
+## Developer
 
 
 
@@ -243,4 +286,3 @@ Under development. Further improvements include expanded automated testing, prod
 
 
 GitHub: https://github.com/emmu14
-

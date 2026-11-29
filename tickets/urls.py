@@ -13,4 +13,5 @@ urlpatterns = [
     path('admin-dashboard/', views.admin_dashboard, name='admin_dashboard'),
     path('predict-category/',views.predict_ticket_category,name='predict_category'),
     path('ai-analytics/',views.ai_analytics,name='ai_analytics'),
+    path('<int:ticket_id>/', views.ticket_detail, name='ticket_detail'),
 ]

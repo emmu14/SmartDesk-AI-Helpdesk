@@ -2,7 +2,7 @@ from .models import TicketHistory
 from .models import Ticket , AuditLog
 from accounts.models import User
 from django.utils import timezone
-
+from django.db.models import Count, Q
 
 
 def record_ticket_history(ticket, user, action, details=''):
@@ -20,6 +20,13 @@ def assign_ticket(ticket):
     agents = User.objects.filter(
         role='agent',
         is_active=True
+    ).annotate(
+        active_ticket_count=Count(
+            'assigned_tickets',
+            filter=~Q(
+                assigned_tickets__status__in=['resolved', 'closed']
+            )
+        )
     )
 
     if not agents.exists():
@@ -30,11 +37,7 @@ def assign_ticket(ticket):
     selected_agent = min(
         agents,
         key=lambda agent: (
-            Ticket.objects.filter(
-                assigned_agent=agent
-            ).exclude(
-                status__in=['resolved', 'closed']
-            ).count(),
+            agent.active_ticket_count,
             agent.last_assigned_at is not None,
             agent.last_assigned_at
         )

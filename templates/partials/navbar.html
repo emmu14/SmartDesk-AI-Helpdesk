@@ -1,0 +1,185 @@
+
+<nav class="navbar" aria-label="Main navigation">
+
+    <div class="navbar-container">
+
+        {% if user.role == 'employee' %}
+            <a href="{% url 'tickets:dashboard' %}" class="navbar-brand">
+                SmartDesk
+            </a>
+        {% elif user.role == 'agent' %}
+            <a href="{% url 'tickets:agent_dashboard' %}" class="navbar-brand">
+                SmartDesk
+            </a>
+        {% elif user.role == 'admin' %}
+            <a href="{% url 'tickets:admin_dashboard' %}" class="navbar-brand">
+                SmartDesk
+            </a>
+        {% endif %}
+
+        <button
+            class="navbar-toggle"
+            id="navbarToggle"
+            type="button"
+            aria-label="Open navigation menu"
+            aria-expanded="false"
+            aria-controls="navbarLinks">
+            <span id="navbarIcon">☰</span>
+        </button>
+
+        <div class="navbar-links" id="navbarLinks">
+
+            {% if user.role == 'employee' %}
+
+                <a href="{% url 'tickets:dashboard' %}"
+                   class="{% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}"
+                   {% if request.resolver_match.url_name == 'dashboard' %}aria-current="page"{% endif %}>
+                    Dashboard
+                </a>
+
+                <a href="{% url 'tickets:create_ticket' %}"
+                   class="{% if request.resolver_match.url_name == 'create_ticket' %}active{% endif %}"
+                   {% if request.resolver_match.url_name == 'create_ticket' %}aria-current="page"{% endif %}>
+                    Create Ticket
+                </a>
+
+            {% elif user.role == 'agent' %}
+
+                <a href="{% url 'tickets:agent_dashboard' %}"
+                   class="{% if request.resolver_match.url_name == 'agent_dashboard' %}active{% endif %}"
+                   {% if request.resolver_match.url_name == 'agent_dashboard' %}aria-current="page"{% endif %}>
+                    Agent Dashboard
+                </a>
+
+            {% elif user.role == 'admin' %}
+
+                <a href="{% url 'tickets:admin_dashboard' %}"
+                   class="{% if request.resolver_match.url_name == 'admin_dashboard' %}active{% endif %}"
+                   {% if request.resolver_match.url_name == 'admin_dashboard' %}aria-current="page"{% endif %}>
+                    Admin Dashboard
+                </a>
+
+                <a href="{% url 'tickets:ai_analytics' %}"
+                   class="{% if request.resolver_match.url_name == 'ai_analytics' %}active{% endif %}"
+                   {% if request.resolver_match.url_name == 'ai_analytics' %}aria-current="page"{% endif %}>
+                    AI Analytics
+                </a>
+
+            {% endif %}
+
+            {% if user.is_authenticated %}
+
+                <span class="navbar-user">{{ user.username }}</span>
+
+                <form method="post" action="{% url 'accounts:logout' %}">
+                    {% csrf_token %}
+                    <button type="submit" class="navbar-logout">
+                        Logout
+                    </button>
+                </form>
+
+            {% endif %}
+
+        </div>
+
+    </div>
+
+</nav>
+
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+
+    const navbarToggle = document.getElementById('navbarToggle');
+    const navbarLinks = document.getElementById('navbarLinks');
+    const navbarIcon = document.getElementById('navbarIcon');
+
+    if (!navbarToggle || !navbarLinks || !navbarIcon) {
+        return;
+    }
+
+    // Toggle mobile navigation
+    navbarToggle.addEventListener('click', function () {
+        const isExpanded =
+            navbarToggle.getAttribute('aria-expanded') === 'true';
+
+        navbarToggle.setAttribute('aria-expanded', String(!isExpanded));
+        navbarLinks.classList.toggle('show');
+
+        if (!isExpanded) {
+            navbarIcon.textContent = '✕';
+            navbarToggle.setAttribute(
+                'aria-label',
+                'Close navigation menu'
+            );
+
+            const firstLink = navbarLinks.querySelector('a');
+
+            if (firstLink) {
+                firstLink.focus();
+            }
+        } else {
+            navbarIcon.textContent = '☰';
+            navbarToggle.setAttribute(
+                'aria-label',
+                'Open navigation menu'
+            );
+        }
+    });
+
+    // Close menu using Escape key
+    document.addEventListener('keydown', function (event) {
+        if (
+            event.key === 'Escape' &&
+            navbarLinks.classList.contains('show')
+        ) {
+            navbarLinks.classList.remove('show');
+            navbarToggle.setAttribute('aria-expanded', 'false');
+
+            navbarIcon.textContent = '☰';
+            navbarToggle.setAttribute(
+                'aria-label',
+                'Open navigation menu'
+            );
+
+            navbarToggle.focus();
+        }
+    });
+
+    // Close menu after clicking a navigation link
+    navbarLinks.querySelectorAll('a').forEach(function (link) {
+        link.addEventListener('click', function () {
+            navbarLinks.classList.remove('show');
+            navbarToggle.setAttribute('aria-expanded', 'false');
+
+            navbarIcon.textContent = '☰';
+            navbarToggle.setAttribute(
+                'aria-label',
+                'Open navigation menu'
+            );
+        });
+    });
+
+    // Close menu when clicking outside
+    document.addEventListener('click', function (event) {
+        const clickedInsideNavbar =
+            navbarToggle.contains(event.target) ||
+            navbarLinks.contains(event.target);
+
+        if (
+            !clickedInsideNavbar &&
+            navbarLinks.classList.contains('show')
+        ) {
+            navbarLinks.classList.remove('show');
+            navbarToggle.setAttribute('aria-expanded', 'false');
+
+            navbarIcon.textContent = '☰';
+            navbarToggle.setAttribute(
+                'aria-label',
+                'Open navigation menu'
+            );
+        }
+    });
+
+});
+</script>

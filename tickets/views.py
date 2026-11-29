@@ -10,12 +10,16 @@ from .forms import TicketStatusForm, CommentForm, TicketForm
 from .models import Comment, Ticket, Category, AuditLog, TicketHistory
 from .utils import record_ticket_history, assign_ticket
 from .priority import predict_priority
-
+from django.db import IntegrityError, transaction
 from accounts.models import User
 from notifications.utils import create_notification
 from ai_engine.predict import predict_category
 from django.db.models import Count, Avg, Q
+from notifications.models import Notification
+import uuid
+import logging
 
+logger = logging.getLogger(__name__)
 
 
 
@@ -23,110 +27,146 @@ from django.db.models import Count, Avg, Q
 @login_required
 def create_ticket(request):
 
+    logger.info("Create ticket view called")
+    logger.info("Request method: %s", request.method)
+
+
+
+
+
+
     if request.method == 'POST':
+        logger.info("POST request received for ticket creation")
         form = TicketForm(request.POST, request.FILES)
 
         if form.is_valid():
-            ticket = form.save(commit=False)
-            ticket.requester = request.user
 
-            # AI category prediction
-            prediction = predict_category(ticket.description)
+            submission_token = form.cleaned_data['submission_token']
+            logger.debug("Submission token received")
 
-            predicted_category = Category.objects.filter(
-                name__iexact=prediction['category']
-            ).first()
-            confidence = prediction['confidence']
-            # Store original AI prediction
-            ticket.ai_predicted_category = predicted_category
-            ticket.ai_prediction_confidence = confidence
-
-            if not ticket.category and predicted_category and confidence >= 30:
-                ticket.category = predicted_category
-
-                # Check whether the final category differs from AI prediction
-            ticket.ai_prediction_overridden = bool(
-                ticket.category_id
-                and predicted_category
-                and ticket.category_id != predicted_category.id
-            )
-            # AI priority prediction
-            ticket.priority = predict_priority(
-                ticket.impact,
-                ticket.urgency
-            )
-
-            ticket.save()
             
 
+            try:
+                with transaction.atomic():
 
-            AuditLog.objects.create(
-                actor=request.user,
-                ticket=ticket,
-                action='Ticket Created',
-                details=f"Ticket #{ticket.id} was created by {request.user.username}."
-            )
-           
+                    # Duplicate submission check
+                    if Ticket.objects.filter(
+                        submission_token=submission_token
+                    ).exists():
 
-            # Employee notification
-            create_notification(
-                request.user,
-                f"Your ticket '{ticket.title}' has been created successfully."
-            )
+                        messages.warning(
+                            request,
+                            'This ticket submission has already been processed.'
+                        )
 
-            # Ticket history
-            record_ticket_history(
-                ticket,
-                request.user,
-                'Created',
-                'Ticket created by employee.'
-            )
+                        return redirect('tickets:create_ticket')
 
-            # Automatic agent assignment
-            agent = assign_ticket(ticket)
+                    # Create ticket object
+                    ticket = form.save(commit=False)
+                    ticket.submission_token = submission_token
+                    ticket.requester = request.user
 
-            if agent:
-                ticket.assigned_agent = agent
-                ticket.status = Ticket.Status.ASSIGNED
+                    # AI category prediction
+                    prediction = predict_category(ticket.description)
 
-                ticket.save(
-                    update_fields=[
-                        'assigned_agent',
-                        'status',
-                        'updated_at'
-                    ]
+                    predicted_category = Category.objects.filter(
+                        name__iexact=prediction['category']
+                    ).first()
+
+                    confidence = prediction['confidence']
+
+                    ticket.ai_predicted_category = predicted_category
+                    ticket.ai_prediction_confidence = confidence
+
+                    if not ticket.category and predicted_category and confidence >= 30:
+                        ticket.category = predicted_category
+
+                    ticket.ai_prediction_overridden = bool(
+                        ticket.category_id
+                        and predicted_category
+                        and ticket.category_id != predicted_category.id
+                    )
+
+                    # AI priority prediction
+                    ticket.priority = predict_priority(
+                        ticket.impact,
+                        ticket.urgency
+                    )
+
+                    ticket.save()
+
+                    # Audit log
+                    AuditLog.objects.create(
+                        actor=request.user,
+                        ticket=ticket,
+                        action='Ticket Created',
+                        details=f"Ticket #{ticket.id} was created by {request.user.username}."
+                    )
+
+                    # Employee notification
+                    create_notification(
+                        request.user,
+                        f"Your ticket '{ticket.title}' has been created successfully."
+                    )
+
+                    # Ticket history
+                    record_ticket_history(
+                        ticket,
+                        request.user,
+                        'Created',
+                        'Ticket created by employee.'
+                    )
+
+                    # Automatic agent assignment
+                    agent = assign_ticket(ticket)
+
+                    if agent:
+                        ticket.assigned_agent = agent
+                        ticket.status = Ticket.Status.ASSIGNED
+
+                        ticket.save(
+                            update_fields=[
+                                'assigned_agent',
+                                'status',
+                                'updated_at'
+                            ]
+                        )
+
+
+
+                        create_notification(
+                            agent,
+                            f'New ticket assigned to you: {ticket.title}'
+                        )
+
+                messages.success(
+                    request,
+                    'Your ticket has been created successfully!'
                 )
 
-                # Record automatic assignment in audit log
-                AuditLog.objects.create(
-                    actor=None,
-                    ticket=ticket,
-                    action='Ticket Automatically Assigned',
-                    details=f'Ticket automatically assigned to {agent.username}.'
-                )
+                return redirect('tickets:create_ticket')
 
+            except IntegrityError:
 
-                record_ticket_history(
-                    ticket,
-                    request.user,
-                    'Assigned',
-                    f'Ticket automatically assigned to {agent.username}.'
-                )
+                if Ticket.objects.filter(
+                    submission_token=submission_token
+                ).exists():
 
-                create_notification(
-                    agent,
-                    f'New ticket assigned to you: {ticket.title}'
-                )
+                    messages.warning(
+                        request,
+                        'This ticket submission has already been processed.'
+                    )
 
-            messages.success(
-                request,
-                'Your ticket has been created successfully!'
-            )
+                    return redirect('tickets:create_ticket')
 
-            return redirect('tickets:create_ticket')
+                raise
 
     else:
-        form = TicketForm()
+        form = TicketForm(
+            initial={
+                'submission_token': uuid.uuid4()
+            }
+        )
 
     return render(
         request,
@@ -158,6 +198,7 @@ def predict_ticket_category(request):
 
 
 
+
 @login_required
 def employee_dashboard(request):
 
@@ -177,15 +218,30 @@ def employee_dashboard(request):
         status=Ticket.Status.OPEN
     ).count()
 
+    in_progress_tickets = tickets.filter(
+        status=Ticket.Status.IN_PROGRESS
+    ).count()
+
     resolved_tickets = tickets.filter(
         status=Ticket.Status.RESOLVED
+    ).count()
+
+    notifications = Notification.objects.filter(
+        recipient=request.user
+    ).order_by('-created_at')
+
+    unread_count = notifications.filter(
+        is_read=False
     ).count()
 
     context = {
         'tickets': tickets,
         'total_tickets': total_tickets,
         'open_tickets': open_tickets,
+        'in_progress_tickets': in_progress_tickets,
         'resolved_tickets': resolved_tickets,
+        'notifications': notifications,
+        'unread_count': unread_count,
     }
 
     return render(
@@ -193,6 +249,7 @@ def employee_dashboard(request):
         'tickets/employee_dashboard.html',
         context
     )
+
 
 from django.http import HttpResponseForbidden
 from django.contrib.auth.decorators import login_required
@@ -259,7 +316,7 @@ def update_ticket_status(request, ticket_id):
 
     if request.method == 'POST':
 
-       
+
         old_status = ticket.status
 
         form = TicketStatusForm(
@@ -527,7 +584,7 @@ def ai_analytics(request):
     ).count()
 
 
-    
+
     average_confidence = Ticket.objects.filter(
         ai_prediction_confidence__isnull=False
     ).aggregate(
@@ -589,4 +646,42 @@ def ai_analytics(request):
         request,
         'tickets/ai_analytics.html',
         context
+    )
+
+
+
+@login_required
+def ticket_detail(request, ticket_id):
+
+    ticket = get_object_or_404(
+        Ticket,
+        id=ticket_id
+    )
+
+    is_requester = ticket.requester_id == request.user.id
+    is_assigned_agent = ticket.assigned_agent_id == request.user.id
+    is_admin = request.user.role == 'admin'
+
+    if not (is_requester or is_assigned_agent or is_admin):
+        return HttpResponseForbidden(
+            "You are not allowed to view this ticket."
+        )
+
+    comments = ticket.comments.select_related(
+        'author'
+    ).order_by('created_at')
+
+
+    history = ticket.history.select_related(
+        'user'
+    ).order_by('-created_at')
+
+    return render(
+        request,
+        'tickets/ticket_detail.html',
+        {
+            'ticket': ticket,
+            'comments': comments,
+             'history': history,
+        }
     )

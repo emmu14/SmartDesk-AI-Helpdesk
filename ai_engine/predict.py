@@ -12,6 +12,13 @@ def load_model():
     global model
 
     if model is None:
+
+        if not MODEL_PATH.exists():
+            raise FileNotFoundError(
+                "AI model not found. "
+                "Run 'python ai_engine/train.py' to generate it."
+            )
+
         model = joblib.load(MODEL_PATH)
 
     return model

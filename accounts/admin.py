@@ -11,3 +11,9 @@ class CustomUserAdmin(UserAdmin):
             'fields': ('role', 'department')
         }),
     )
+
+    add_fieldsets = UserAdmin.add_fieldsets + (
+        ('SmartDesk Information', {
+            'fields': ('role', 'department')
+        }),
+    )

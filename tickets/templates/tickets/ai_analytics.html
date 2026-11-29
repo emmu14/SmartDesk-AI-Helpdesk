@@ -1,3 +1,4 @@
+{% load static %}
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -175,10 +176,13 @@ tbody tr:last-child td {
 <div class="container">
 
     <h1>SmartDesk AI Analytics</h1>
+    <a href="{% url 'tickets:admin_dashboard' %}" class="back-dashboard-btn">
+        ← Back to Admin Dashboard
+    </a>
 
     <p>Monitor AI ticket category predictions and employee overrides.</p>
 
-    
+
       <div class="stats-grid">
         <div class="card">
             <h3>Total AI Predictions</h3>
@@ -206,7 +210,7 @@ tbody tr:last-child td {
             <h2>{{ override_percentage }}%</h2>
         </div>
       </div>
-    
+
 
 
     <div class="charts-grid">
@@ -229,7 +233,7 @@ tbody tr:last-child td {
 
     <div class="category-box">
 
-        
+
 
         <h2>Category-wise AI Performance</h2>
 

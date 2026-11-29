@@ -1,0 +1,119 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ticket Details | SmartDesk</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+
+<div class="container">
+
+    <header>
+        <h1>Ticket Details</h1>
+        <a href="{% url 'tickets:dashboard' %}" class="button">
+            Back to Dashboard
+        </a>
+    </header>
+
+    <section class="ticket-section">
+
+        <h2>{{ ticket.title }}</h2>
+
+        <p><strong>Ticket ID:</strong> #{{ ticket.id }}</p>
+
+        <p><strong>Description:</strong></p>
+        <p>{{ ticket.description|linebreaksbr }}</p>
+
+        <p>
+            <strong>Category:</strong>
+            {{ ticket.category|default:"Not assigned" }}
+        </p>
+
+        <p>
+            <strong>Priority:</strong>
+            <span class="badge priority-{{ ticket.priority }}">
+                {{ ticket.get_priority_display }}
+            </span>
+        </p>
+
+        <p>
+            <strong>Status:</strong>
+            <span class="badge status-{{ ticket.status }}">
+                {{ ticket.get_status_display }}
+            </span>
+        </p>
+
+        <p><strong>Created:</strong>
+            {{ ticket.created_at|date:"d M Y, h:i A" }}
+        </p>
+
+        <p><strong>Requester:</strong> {{ ticket.requester.username }}</p>
+
+        <p>
+            <strong>Assigned Agent:</strong>
+            {{ ticket.assigned_agent|default:"Not assigned" }}
+        </p>
+
+    </section>
+
+    <section class="ticket-section">
+
+    <h2>Ticket Comments</h2>
+
+    {% if comments %}
+        {% for comment in comments %}
+            <div class="comment">
+                <h4>{{ comment.author.username }}</h4>
+
+                <p>{{ comment.message|linebreaksbr }}</p>
+
+                <small>
+                    {{ comment.created_at|date:"d M Y, h:i A" }}
+                </small>
+            </div>
+
+            <section class="ticket-section">
+
+                <h2>Ticket Activity History</h2>
+
+                {% if history %}
+                    {% for item in history %}
+                        <div class="comment">
+
+                            <h4>{{ item.action }}</h4>
+
+                            <p>{{ item.details }}</p>
+
+                            <small>
+                                By: {{ item.user.username|default:"System" }}
+                                |
+                                {{ item.created_at|date:"d M Y, h:i A" }}
+                            </small>
+
+                        </div>
+                        <hr>
+                    {% endfor %}
+                {% else %}
+                    <p>No activity history available.</p>
+                {% endif %}
+
+            </section>
+            <hr>
+        {% endfor %}
+    {% else %}
+        <p>No comments yet.</p>
+    {% endif %}
+
+    <a href="{% url 'tickets:comments' ticket.id %}" class="button">
+        Add / View Comments
+    </a>
+
+</section>
+
+</div>
+
+</body>
+</html>

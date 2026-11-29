@@ -1,10 +1,12 @@
 
+{% load static %}
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Create Support Ticket | SmartDesk</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
 
     <style>
         body {
@@ -47,42 +49,200 @@
         button:hover {
             background: #1d4ed8;
         }
+
+        #apply-ai-category:focus-visible {
+            outline: 3px solid #2563eb;
+            outline-offset: 4px;
+            border-radius: 5px;
+}
+
+.sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}
+
+
+.alert-message.success {
+    background: #dcfce7;
+    color: #166534;
+    border-left: 4px solid #16a34a;
+}
+
+.alert-message.error {
+    background: #fee2e2;
+    color: #991b1b;
+    border-left: 4px solid #dc2626;
+}
+
+.alert-message.warning {
+    background: #fef3c7;
+    color: #92400e;
+    border-left: 4px solid #d97706;
+}
+
+.alert-message.info {
+    background: #dbeafe;
+    color: #1e40af;
+    border-left: 4px solid #2563eb;
+}
     </style>
 </head>
 
 <body>
+    {% include 'partials/navbar.html' %}
 
-<div class="container">
 
-    <h1>Create Support Ticket</h1>
-    <p>Describe your issue and our support team will assist you.</p>
-    <div id="ai-result" style="display:none; background:#eff6ff;
+
+<div id="ai-result"
+    aria-hidden="true"
+
+    style="display:none; background:#eff6ff;
     padding:15px; border-radius:8px; margin-bottom:20px;">
 
-      <h3>AI Category Suggestion</h3>
+    <p id="ai-loading" role="status" aria-live="polite" hidden>
+        Analyzing your ticket description...
+    </p>
 
-      <p>Predicted Category: <strong id="ai-category"></strong></p>
+    <h3>AI Category Suggestion</h3>
 
-      <p>Confidence: <strong id="ai-confidence"></strong>%</p>
+    <p>Predicted Category: <strong id="ai-category"></strong></p>
 
-      <button type="button" id="apply-ai-category">
-           Apply AI Suggestion
-      </button>
+    <p>Confidence: <strong id="ai-confidence"></strong>%</p>
+    <p id="ai-confidence-warning" hidden role="status">
+        Low confidence. Please review the suggested category carefully.
+    </p>
 
-</div>  
+    <button type="button" id="apply-ai-category">
+        Apply AI Suggestion
+    </button>
+
+</div>
+
+
 
     {% if messages %}
         {% for message in messages %}
-            <p>{{ message }}</p>
+           <div class="alert-message {{ message.tags }}"
+                role="{% if 'error' in message.tags %}alert{% else %}status{% endif %}"
+                aria-live="{% if 'error' in message.tags %}assertive{% else %}polite{% endif %}">
+                {% if 'success' in message.tags %}
+                    <span aria-hidden="true">✓</span>
+                {% elif 'error' in message.tags %}
+                    <span aria-hidden="true">✕</span>
+                {% elif 'warning' in message.tags %}
+                    <span aria-hidden="true">⚠</span>
+                {% else %}
+                    <span aria-hidden="true">ℹ</span>
+                {% endif %}
+
+                {{ message }}
+            </div>
         {% endfor %}
     {% endif %}
 
-    <form method="POST" enctype="multipart/form-data">
+    <form method="POST"
+          enctype="multipart/form-data"
+          id="ticket-create-form"
+          aria-labelledby="ticket-form-heading">
         {% csrf_token %}
+        {{ form.submission_token }}
 
-        {{ form.as_p }}
 
-        <button type="submit">Submit Ticket</button>
+
+        {% if form.non_field_errors %}
+            <div class="form-error" role="alert">
+                {% for error in form.non_field_errors %}
+                    <p>{{ error }}</p>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        {% if form.errors %}
+
+            <div class="form-error-summary"
+                role="alert"
+                aria-labelledby="error-summary-heading">
+
+                <h3 id="error-summary-heading">
+                    Please correct the following errors:
+                </h3>
+
+                <ul>
+                    {% for field in form %}
+                        {% for error in field.errors %}
+                            <li>
+                                <a href="#{{ field.id_for_label }}">
+                                    {{ field.label }}: {{ error }}
+                                </a>
+                            </li>
+                        {% endfor %}
+                    {% endfor %}
+                </ul>
+
+            </div>
+
+        {% endif %}
+
+       {% for field in form %}
+            {% if field.name != 'submission_token' %}
+            <div class="form-group">
+
+                <label for="{{ field.id_for_label }}">
+                    {{ field.label }}
+
+                    {% if field.field.required %}
+                        <span aria-hidden="true">*</span>
+                        <span class="sr-only">Required</span>
+                    {% endif %}
+                </label>
+
+                {% if field.errors %}
+                    {{ field.as_widget(attrs={
+                        'aria-describedby': field.id_for_label|add:'-errors'
+                    }) }}
+                {% else %}
+                    {{ field }}
+                {% endif %}
+
+                {% if field.errors %}
+                    <span class="sr-only">
+                        This field has validation errors.
+                    </span>
+                {% endif %}
+
+                {% if field.errors %}
+                    <div class="form-error"
+                        role="alert"
+                        id="{{ field.id_for_label }}-errors">
+
+                        {% for error in field.errors %}
+                            <p>{{ error }}</p>
+                        {% endfor %}
+
+                    </div>
+                {% endif %}
+
+            </div>
+            {% endif %}
+        {% endfor %}
+
+        <button type="submit"
+                id="submit-ticket-btn"
+                aria-label="Submit support ticket">
+            <span id="submit-text" aria-live="polite">
+                Submit Ticket
+            </span>
+            <span id="submit-spinner" hidden aria-hidden="true">
+                ⏳
+            </span>
+        </button>
     </form>
 
 </div>
@@ -91,12 +251,44 @@
 <script>
 const descriptionField = document.getElementById('id_description');
 
-descriptionField.addEventListener('blur', async function() {
+if (descriptionField) {
+
+
+    descriptionField.addEventListener('input', function() {
+
+        predictedCategory = null;
+        lastPredictedDescription = '';
+
+        const aiResult = document.getElementById('ai-result');
+
+        if (aiResult) {
+            aiResult.style.display = 'none';
+            aiResult.setAttribute('aria-hidden', 'true');
+        }
+
+    });
+    descriptionField.addEventListener('blur', async function() {
 
     const description = this.value.trim();
 
+    if (description === lastPredictedDescription) {
+        return;
+    }
+
     if (description.length < 10) {
         return;
+    }
+
+    const aiLoading = document.getElementById('ai-loading');
+    const aiResult = document.getElementById('ai-result');
+
+    if (aiLoading) {
+        aiLoading.hidden = false;
+    }
+
+    if (aiResult) {
+        aiResult.style.display = 'block';
+        aiResult.setAttribute('aria-hidden', 'false');
     }
 
     const url = "{% url 'tickets:predict_category' %}?description="
@@ -104,25 +296,64 @@ descriptionField.addEventListener('blur', async function() {
 
     try {
         const response = await fetch(url);
+        console.log("Prediction response status:", response.status);
 
         if (!response.ok) {
             throw new Error("Prediction request failed");
         }
 
         const data = await response.json();
+        if (aiLoading) {
+            aiLoading.hidden = true;
+        }
+        console.log("AI prediction data:", data);
         predictedCategory = data.category;
+        lastPredictedDescription = description;
 
         document.getElementById('ai-category').textContent = data.category;
         document.getElementById('ai-confidence').textContent = data.confidence;
+        const confidenceWarning = document.getElementById(
+            'ai-confidence-warning'
+        );
 
-        document.getElementById('ai-result').style.display = 'block';
+        if (confidenceWarning) {
 
-    } catch (error) {
-        console.error(error);
-    }
-});
+            const confidence = Number(data.confidence);
+
+            confidenceWarning.hidden = confidence >= 60;
+
+        }
+
+        console.log("AI confidence:", data.confidence);
+        console.log("Confidence as number:", Number(data.confidence));
+        console.log("Warning element:", confidenceWarning);
+        console.log(
+            "Warning hidden:",
+            confidenceWarning ? confidenceWarning.hidden : "Not found"
+        );
+
+        const aiResult = document.getElementById('ai-result');
+
+        aiResult.style.display = 'block';
+        aiResult.setAttribute('aria-hidden', 'false');
+
+      } catch (error) {
+         console.error(error);
+
+         if (aiLoading) {
+             aiLoading.hidden = true;
+        }
+      }
+
+
+    });
+
+} else {
+    console.error("Description field not found!");
+}
 
 let predictedCategory = null;
+let lastPredictedDescription = '';
 
 document.getElementById('apply-ai-category')
 .addEventListener('click', function() {
@@ -143,7 +374,64 @@ document.getElementById('apply-ai-category')
 
 });
 
+
+
+const ticketForm = document.getElementById('ticket-create-form');
+const submitButton = document.getElementById('submit-ticket-btn');
+const submitText = document.getElementById('submit-text');
+const submitSpinner = document.getElementById('submit-spinner');
+
+console.log("Ticket form:", ticketForm);
+console.log("Submit button:", submitButton);
+console.log("Submit text:", submitText);
+console.log("Submit spinner:", submitSpinner);
+
+if (ticketForm && submitButton && submitText && submitSpinner) {
+
+    ticketForm.addEventListener('submit', function (event) {
+        alert("SUBMIT EVENT WORKS");
+
+        console.log("SUBMIT EVENT FIRED");
+
+        if (!ticketForm.checkValidity()) {
+            console.log("Validation failed");
+            return;
+        }
+
+        console.log("Validation passed");
+
+        const tokenInput = document.querySelector(
+            'input[name="submission_token"]'
+        );
+
+        console.log("TOKEN AT SUBMIT:", tokenInput.value);
+
+
+        submitButton.disabled = true;
+        submitText.textContent = 'Submitting...';
+        submitSpinner.hidden = false;
+        console.log("Button text:", submitText.textContent);
+        console.log("Spinner hidden:", submitSpinner.hidden);
+        console.log("Button HTML:", submitButton.innerHTML);
+
+        console.log(
+            "Spinner display:",
+            window.getComputedStyle(submitSpinner).display
+        );
+
+        console.log("Loading state activated");
+
+    });
+
+} else {
+    console.error("One or more ticket form elements were not found!");
+}
+
+
 </script>
+
+
+
 
 
 </body>
