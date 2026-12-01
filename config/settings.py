@@ -43,6 +43,7 @@ if ENVIRONMENT == 'production' and DEBUG:
     )
 
 SECURE_SSL_REDIRECT = ENVIRONMENT == 'production'
+SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
 
 SECURE_HSTS_SECONDS = int(
     os.getenv('SECURE_HSTS_SECONDS', '0')
