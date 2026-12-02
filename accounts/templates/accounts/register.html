@@ -1,27 +1,36 @@
 
+
+{% load static %}
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Register | SmartDesk</title>
+
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
 </head>
-<body>
 
-    <h1>Create SmartDesk Account</h1>
+<body class="login-page">
 
-    <form method="POST">
-        {% csrf_token %}
+    <div class="login-card">
 
-        {{ form.as_p }}
+        <h1>Create SmartDesk Account</h1>
 
-        <button type="submit">Register</button>
-    </form>
+        <form method="POST">
+            {% csrf_token %}
 
-    <p>
-        Already have an account?
-        <a href="{% url 'accounts:login' %}">Login</a>
-    </p>
+            {{ form.as_p }}
+
+            <button type="submit">Register</button>
+        </form>
+
+        <p class="login-register">
+            Already have an account?
+            <a href="{% url 'accounts:login' %}">Login</a>
+        </p>
+
+    </div>
 
 </body>
 </html>

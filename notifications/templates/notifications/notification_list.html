@@ -36,6 +36,9 @@
 <div class="container">
 
     <h1>My Notifications</h1>
+    <a href="{% url 'tickets:dashboard' %}" class="back-dashboard-btn">
+    ← Back to Dashboard
+</a>
     <h3>Unread Notifications: {{ unread_count }}</h3>
     {% if unread_count > 0 %}
         <form method="POST" action="{% url 'notifications:mark_all_as_read' %}">
@@ -71,8 +74,8 @@
         <p>No notifications available.</p>
     {% endfor %}
 
-    <a href="{% url 'tickets:dashboard' %}" class="button">
-        Back to Dashboard
+    <a href="{% url 'tickets:dashboard' %}" class="back-dashboard-btn">
+    ← Back to Dashboard
     </a>
 
 </div>

@@ -449,21 +449,7 @@ td a:hover {
    BUTTONS
 ===================================== */
 
-.back-dashboard-btn {
-    display: inline-block;
-    margin: 10px 0 20px;
-    color: #2563eb !important;
-    text-decoration: none;
-    font-weight: 600;
-    padding: 8px 12px;
-    border: 1px solid #2563eb;
-    border-radius: 6px;
-}
 
-.back-dashboard-btn:hover {
-    color: #ffffff !important;
-    background: #2563eb;
-}
 
 /* =====================================
    KEYBOARD ACCESSIBILITY
@@ -1085,4 +1071,76 @@ nav.navbar[aria-label="Main navigation"] {
     color: #2563eb;
     text-decoration: none;
     font-weight: 600;
+}
+
+
+/* Dashboard section links */
+
+.ticket-section a {
+    display: inline-block;
+    color: #2563eb;
+    font-weight: 600;
+    text-decoration: none;
+    transition: color 0.2s ease;
+}
+
+.ticket-section a:hover {
+    color: #1d4ed8;
+    text-decoration: underline;
+}
+
+.ticket-section a:focus-visible {
+    outline: 2px solid #2563eb;
+    outline-offset: 4px;
+    border-radius: 3px;
+}
+
+/* Notification dropdown action button */
+
+.notification-dropdown a.button {
+    display: block;
+    width: 100%;
+    margin-top: 16px;
+    padding: 11px 14px;
+    background: #2563eb;
+    color: #ffffff;
+    text-align: center;
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 600;
+    border-radius: 7px;
+    transition: background 0.2s ease;
+}
+
+.notification-dropdown a.button:hover {
+    background: #1d4ed8;
+    color: #ffffff;
+    text-decoration: none;
+}
+
+
+
+/* Notifications - Back to Dashboard button */
+.back-dashboard-btn {
+    display: inline-block;
+    margin: 10px 0 20px;
+    padding: 10px 18px;
+    background: #2563eb;
+    color: #ffffff;
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 600;
+    border-radius: 7px;
+    transition: background 0.2s ease;
+}
+
+.back-dashboard-btn:hover {
+    background: #1d4ed8;
+    color: #ffffff;
+    text-decoration: none;
+}
+
+.back-dashboard-btn:focus-visible {
+    outline: 2px solid #2563eb;
+    outline-offset: 4px;
 }
