@@ -10,24 +10,32 @@
 </head>
 <body>
 
-    <h1>SmartDesk Login</h1>
+    <div class="login-page">
+        <div class="login-card">
 
-    {% if form.errors %}
-        <p>Invalid username or password.</p>
-    {% endif %}
+            <h1>SmartDesk</h1>
+            <p>Sign in to your account</p>
 
-    <form method="POST">
-        {% csrf_token %}
+            {% if form.errors %}
+                <p class="form-error">
+                    Invalid username or password.
+                </p>
+            {% endif %}
 
-        {{ form.as_p }}
+            <form method="POST">
+                {% csrf_token %}
+                {{ form.as_p }}
 
-        <button type="submit">Login</button>
-    </form>
+                <button type="submit">Login</button>
+            </form>
 
-    <p>
-        Don't have an account?
-        <a href="{% url 'accounts:register' %}">Register</a>
-    </p>
+            <p class="login-register">
+                Don't have an account?
+                <a href="{% url 'accounts:register' %}">Register</a>
+            </p>
+
+        </div>
+    </div>
 
 </body>
 </html>
