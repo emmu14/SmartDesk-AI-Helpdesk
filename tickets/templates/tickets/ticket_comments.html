@@ -45,6 +45,24 @@
             border-radius: 6px;
             cursor: pointer;
         }
+
+                .back-dashboard {
+            margin-top: 25px;
+        }
+
+        .back-dashboard a {
+            display: inline-block;
+            background: #2563eb;
+            color: white;
+            padding: 10px 18px;
+            border-radius: 7px;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .back-dashboard a:hover {
+            background: #1d4ed8;
+        }
     </style>
 </head>
 
@@ -93,6 +111,12 @@
 
         <button type="submit">Send Comment</button>
     </form>
+
+        <div class="back-dashboard">
+            <a href="{% url 'tickets:agent_dashboard' %}">
+                ← Back to Agent Dashboard
+            </a>
+        </div>
 
 </div>
 
