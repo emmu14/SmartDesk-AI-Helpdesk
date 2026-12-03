@@ -1,21 +1,66 @@
+
 {% load static %}
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
     <title>Ticket Details | SmartDesk</title>
+
     <link rel="stylesheet" href="{% static 'css/style.css' %}">
+
+    <style>
+        .back-dashboard-btn {
+            display: inline-block;
+            padding: 10px 18px;
+            background: #2563eb;
+            color: #ffffff;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 600;
+            border-radius: 7px;
+            transition: background 0.2s ease;
+        }
+
+        .back-dashboard-btn:hover {
+            background: #1d4ed8;
+            color: #ffffff;
+            text-decoration: none;
+        }
+
+        .back-dashboard-btn:focus-visible {
+            outline: 2px solid #2563eb;
+            outline-offset: 4px;
+        }
+    </style>
 </head>
+
 <body>
 
 <div class="container">
 
     <header>
         <h1>Ticket Details</h1>
-        <a href="{% url 'tickets:dashboard' %}" class="button">
-            Back to Dashboard
-        </a>
+
+        {% if request.user.role == 'agent' %}
+            <a href="{% url 'tickets:agent_dashboard' %}"
+               class="back-dashboard-btn">
+                ← Back to Agent Dashboard
+            </a>
+
+        {% elif request.user.role == 'admin' %}
+            <a href="{% url 'tickets:admin_dashboard' %}"
+               class="back-dashboard-btn">
+                ← Back to Admin Dashboard
+            </a>
+
+        {% else %}
+            <a href="{% url 'tickets:dashboard' %}"
+               class="back-dashboard-btn">
+                ← Back to Employee Dashboard
+            </a>
+        {% endif %}
     </header>
 
     <section class="ticket-section">
@@ -46,11 +91,15 @@
             </span>
         </p>
 
-        <p><strong>Created:</strong>
+        <p>
+            <strong>Created:</strong>
             {{ ticket.created_at|date:"d M Y, h:i A" }}
         </p>
 
-        <p><strong>Requester:</strong> {{ ticket.requester.username }}</p>
+        <p>
+            <strong>Requester:</strong>
+            {{ ticket.requester.username }}
+        </p>
 
         <p>
             <strong>Assigned Agent:</strong>
@@ -61,57 +110,67 @@
 
     <section class="ticket-section">
 
-    <h2>Ticket Comments</h2>
+        <h2>Ticket Comments</h2>
 
-    {% if comments %}
-        {% for comment in comments %}
-            <div class="comment">
-                <h4>{{ comment.author.username }}</h4>
+        {% if comments %}
+            {% for comment in comments %}
 
-                <p>{{ comment.message|linebreaksbr }}</p>
+                <div class="comment">
 
-                <small>
-                    {{ comment.created_at|date:"d M Y, h:i A" }}
-                </small>
-            </div>
+                    <h4>{{ comment.author.username }}</h4>
 
-            <section class="ticket-section">
+                    <p>{{ comment.message|linebreaksbr }}</p>
 
-                <h2>Ticket Activity History</h2>
+                    <small>
+                        {{ comment.created_at|date:"d M Y, h:i A" }}
+                    </small>
 
-                {% if history %}
-                    {% for item in history %}
-                        <div class="comment">
+                </div>
 
-                            <h4>{{ item.action }}</h4>
+                <hr>
 
-                            <p>{{ item.details }}</p>
+            {% endfor %}
 
-                            <small>
-                                By: {{ item.user.username|default:"System" }}
-                                |
-                                {{ item.created_at|date:"d M Y, h:i A" }}
-                            </small>
+        {% else %}
+            <p>No comments yet.</p>
+        {% endif %}
 
-                        </div>
-                        <hr>
-                    {% endfor %}
-                {% else %}
-                    <p>No activity history available.</p>
-                {% endif %}
+    </section>
 
-            </section>
-            <hr>
-        {% endfor %}
-    {% else %}
-        <p>No comments yet.</p>
-    {% endif %}
+    <section class="ticket-section">
 
-    <a href="{% url 'tickets:comments' ticket.id %}" class="button">
-        Add / View Comments
+        <h2>Ticket Activity History</h2>
+
+        {% if history %}
+            {% for item in history %}
+
+                <div class="comment">
+
+                    <h4>{{ item.action }}</h4>
+
+                    <p>{{ item.details }}</p>
+
+                    <small>
+                        By: {{ item.user.username|default:"System" }}
+                        |
+                        {{ item.created_at|date:"d M Y, h:i A" }}
+                    </small>
+
+                </div>
+
+                <hr>
+
+            {% endfor %}
+
+        {% else %}
+            <p>No activity history available.</p>
+        {% endif %}
+
+    </section>
+
+    <a href="{% url 'tickets:comments' ticket.id %}" class="back-dashboard-btn">
+        Add / View Comments →
     </a>
-
-</section>
 
 </div>
 
