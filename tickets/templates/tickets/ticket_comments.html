@@ -113,9 +113,23 @@
     </form>
 
         <div class="back-dashboard">
-            <a href="{% url 'tickets:agent_dashboard' %}">
-                ← Back to Agent Dashboard
-            </a>
+
+            {% if request.user.role == 'agent' %}
+                <a href="{% url 'tickets:agent_dashboard' %}">
+                    ← Back to Agent Dashboard
+                </a>
+
+            {% elif request.user.role == 'admin' %}
+                <a href="{% url 'tickets:admin_dashboard' %}">
+                    ← Back to Admin Dashboard
+                </a>
+
+            {% else %}
+                <a href="{% url 'tickets:dashboard' %}">
+                    ← Back to Employee Dashboard
+                </a>
+            {% endif %}
+
         </div>
 
 </div>
