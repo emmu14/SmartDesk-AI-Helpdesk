@@ -1153,10 +1153,12 @@ nav.navbar[aria-label="Main navigation"] {
 
 @media (max-width: 768px) {
 
-    .navbar {
-        width: 100%;
-        box-sizing: border-box;
-    }
+   .navbar {
+    width: calc(100% + 60px);
+    box-sizing: border-box;
+    margin-left: -30px;
+    margin-right: -30px;
+}
 
     .navbar .navbar-container {
         width: 100%;
