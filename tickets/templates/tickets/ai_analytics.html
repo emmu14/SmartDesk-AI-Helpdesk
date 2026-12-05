@@ -167,6 +167,33 @@ tbody tr:last-child td {
 }
 
 
+
+
+.category-table-wrapper {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+}
+
+.category-performance-table {
+    width: 100%;
+    min-width: 600px;
+    border-collapse: collapse;
+}
+
+@media (max-width: 768px) {
+    .category-table-wrapper {
+        overflow-x: auto;
+    }
+
+    .category-performance-table {
+        min-width: 600px;
+    }
+}
+
+
+
 </style>
 
     </style>
@@ -236,33 +263,36 @@ tbody tr:last-child td {
 
 
 
+        
         <h2>Category-wise AI Performance</h2>
 
-        <table>
-            <thead>
-                <tr>
-                    <th>Category</th>
-                    <th>Total Predictions</th>
-                    <th>Employee Overrides</th>
-                    <th>Override Rate (%)</th>
-                </tr>
-            </thead>
+        <div class="category-table-wrapper">
+            <table class="category-performance-table">
+                <thead>
+                    <tr>
+                        <th>Category</th>
+                        <th>Total Predictions</th>
+                        <th>Employee Overrides</th>
+                        <th>Override Rate (%)</th>
+                    </tr>
+                </thead>
 
-            <tbody>
-                {% for item in category_stats %}
-                <tr>
-                    <td>{{ item.ai_predicted_category__name }}</td>
-                    <td>{{ item.total }}</td>
-                    <td>{{ item.overrides }}</td>
-                    <td>{{ item.override_rate }}%</td>
-                </tr>
-                {% empty %}
-                <tr>
-                    <td colspan="4">No AI predictions available.</td>
-                </tr>
-                {% endfor %}
-            </tbody>
-        </table>
+                <tbody>
+                    {% for item in category_stats %}
+                    <tr>
+                        <td>{{ item.ai_predicted_category__name }}</td>
+                        <td>{{ item.total }}</td>
+                        <td>{{ item.overrides }}</td>
+                        <td>{{ item.override_rate }}%</td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="4">No AI predictions available.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
 
     </div>
 
