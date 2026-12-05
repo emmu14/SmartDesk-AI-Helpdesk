@@ -44,6 +44,9 @@ if ENVIRONMENT == 'production' and DEBUG:
 
 SECURE_SSL_REDIRECT = ENVIRONMENT == 'production'
 SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
+CSRF_TRUSTED_ORIGINS = [
+    'https://smartdesk-ai-helpdesk-production.up.railway.app',
+]
 
 SECURE_HSTS_SECONDS = int(
     os.getenv('SECURE_HSTS_SECONDS', '0')
