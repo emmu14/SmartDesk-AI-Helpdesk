@@ -1144,3 +1144,72 @@ nav.navbar[aria-label="Main navigation"] {
     outline: 2px solid #2563eb;
     outline-offset: 4px;
 }
+
+
+
+/* =====================================
+   SMARTDESK FINAL MOBILE NAVBAR FIX
+===================================== */
+
+@media (max-width: 768px) {
+
+    .navbar {
+        width: 100%;
+        box-sizing: border-box;
+    }
+
+    .navbar .navbar-container {
+        width: 100%;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .navbar .navbar-brand {
+        font-size: 21px;
+    }
+
+    .navbar .navbar-toggle {
+        display: block;
+        margin-left: auto;
+        flex-shrink: 0;
+        padding: 9px 13px;
+        font-size: 20px;
+    }
+
+    .navbar .navbar-links {
+        display: none;
+        flex: 0 0 100%;
+        width: 100%;
+        box-sizing: border-box;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 16px;
+        padding: 15px 0 5px;
+    }
+
+    .navbar .navbar-links.show {
+        display: flex;
+    }
+
+    .navbar .navbar-links a {
+        display: block;
+        width: fit-content;
+        max-width: 100%;
+        overflow-wrap: anywhere;
+    }
+
+    .navbar .navbar-user {
+        display: block;
+        overflow-wrap: anywhere;
+    }
+
+    .navbar .navbar-links form {
+        width: 100%;
+    }
+
+    .navbar .navbar-logout {
+        width: 100%;
+        padding: 11px;
+    }
+}
